@@ -4,7 +4,7 @@
 
 These are the start files for friends who were invited. You need Minecraft Java Edition 26.4.1.
 
-**[Download for Mac](https://github.com/developinua/minecraft-server/raw/main/join-minecraft-mac.zip)** · **[Download for Windows](https://github.com/developinua/minecraft-server/raw/main/join-minecraft-windows.zip)**
+**[Download for Mac](https://github.com/developinua/minecraft-server/releases/latest/download/join-minecraft-mac.zip)** · **[Download for Windows](https://github.com/developinua/minecraft-server/releases/latest/download/join-minecraft-windows.zip)**
 
 Open this page in Safari, Chrome or Edge, not inside Telegram. Files saved through Telegram may not open on a Mac.
 
