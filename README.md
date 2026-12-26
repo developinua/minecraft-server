@@ -10,7 +10,7 @@ Open this page in Safari, Chrome or Edge, not inside Telegram. Files saved throu
 
 ## Mac
 
-1. Double-click the downloaded zip. **Nazar's Minecraft Server** appears next to it.
+1. Open your Downloads folder. If you see only the zip, double-click it. **Nazar's Minecraft Server** appears.
 2. Right-click it and choose **Open**, then **Open** again.
 3. No **Open** button? Click **Done**, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
