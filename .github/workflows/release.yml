@@ -1,0 +1,32 @@
+# Publishes a release when the number in VERSION changes on main.
+name: Publish release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Get the files
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Publish
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "VERSION is not a version number"; exit 1; }
+          gh release create "v$version" join-minecraft-mac.zip join-minecraft-windows.zip \
+            --target "$GITHUB_SHA" --title "Version $version" --notes-file RELEASE_NOTES.md --latest
