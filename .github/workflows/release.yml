@@ -24,6 +24,11 @@ jobs:
           git init -q .
           git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.27"
+          cache: false
       - name: Build
         run: ./build.sh
       - name: Test
