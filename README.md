@@ -28,4 +28,11 @@ Open this page in Safari, Chrome or Edge, not inside Telegram. Files saved throu
 3. Type `localhost:25565` as the address and join.
 4. When you finish, press **Return** or **Enter** in the window.
 
+## Update
+
+The start window tells you when a new version is out. Close it, then download again from this page.
+
+- **Mac:** delete the old app from Downloads first, then follow the Mac steps again.
+- **Windows:** follow the Windows steps again. Your desktop icon will then open the new version.
+
 This is a private server for friends. It is not affiliated with Mojang or Microsoft.

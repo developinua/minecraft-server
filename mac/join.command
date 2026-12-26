@@ -1,5 +1,7 @@
 #!/bin/bash
 # Connects this computer to Nazar's Minecraft server through Cloudflare.
+VERSION="@VERSION@"
+PAGE="github.com/developinua/minecraft-server"
 HOST="play.nndance.space"
 PORT="25565"
 DIR="$HOME/Library/Application Support/MinecraftJoin"
@@ -55,13 +57,35 @@ failed() {
 busy() { (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; }
 
 # Closing the window ends the connection too.
-trap 'kill $(jobs -p) 2>/dev/null' EXIT
+trap 'kill $(jobs -p) 2>/dev/null; rm -f "$NEWEST"' EXIT
 trap 'exit 1' HUP INT TERM
 
-printf '\033]0;Minecraft connection\007\033[?25l'
+# The build puts the version in. It shows only in the title bar.
+NUMBER='^[0-9]{1,4}(\.[0-9]{1,4}){1,3}$'
+[[ "$VERSION" =~ $NUMBER ]] || VERSION=""
+printf '\033]0;%s\007\033[?25l' "Nazar's Minecraft Server${VERSION:+ $VERSION}"
 stty -echo 2>/dev/null
 wipe
 say "NAZAR'S MINECRAFT SERVER"
+
+# Asks GitHub for the newest version in the background, so it never delays joining.
+# Without an answer, nothing shows.
+NEWEST=$(mktemp)
+if [ -n "$VERSION" ] && [ -n "$NEWEST" ]; then
+  curl -sI --max-time 5 -o /dev/null -w '%{redirect_url}' "https://$PAGE/releases/latest" >"$NEWEST" 2>/dev/null &
+fi
+# True if version $1 is higher than version $2.
+is_newer() {
+  local A B I
+  IFS=. read -r -a A <<<"$1"
+  IFS=. read -r -a B <<<"$2"
+  for I in 0 1 2 3; do
+    [ "$((10#${A[I]:-0}))" -gt "$((10#${B[I]:-0}))" ] && return 0
+    [ "$((10#${A[I]:-0}))" -lt "$((10#${B[I]:-0}))" ] && return 1
+  done
+  return 1
+}
+
 mkdir -p "$DIR" || failed "This Mac didn't let me save the connection program. Send Nazar a photo of this window."
 
 # This app's own connection may already be running. If its window is open, it stays.
@@ -127,6 +151,14 @@ SEEN=0
 while kill -0 "$CONNECTION" 2>/dev/null; do
   # Waits a second for Return.
   if read -r -s -t 1 _; then finish 0; fi
+  if [ -s "$NEWEST" ]; then
+    LATEST=$(head -c 200 "$NEWEST")
+    LATEST=${LATEST##*/v}
+    : >"$NEWEST"
+    if [[ "$LATEST" =~ $NUMBER ]] && is_newer "$LATEST" "$VERSION"; then
+      say "" "Version $LATEST is available: $PAGE"
+    fi
+  fi
   COUNT=$(grep -c "failed to connect" "$LOG")
   if [ "$COUNT" -gt "$SEEN" ]; then
     SEEN=$COUNT
