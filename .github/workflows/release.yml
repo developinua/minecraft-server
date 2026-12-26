@@ -1,10 +1,11 @@
-# Publishes a release when the number in VERSION changes on main.
-name: Publish release
+# Builds both downloads when their source changes on main, and publishes a release
+# when VERSION holds a number that has no release yet.
+name: Build and release
 
 on:
   push:
     branches: [main]
-    paths: [VERSION]
+    paths: [VERSION, build.sh, test.sh, "mac/**", "windows/**", ".github/workflows/release.yml"]
 
 permissions:
   contents: write
@@ -12,21 +13,36 @@ permissions:
 concurrency: release
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 15
     env:
-      GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Get the files
+      - name: Get the source
         run: |
           git init -q .
           git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
-      - name: Publish
+      - name: Build
+        run: ./build.sh
+      - name: Test
+        run: ./test.sh
+      - name: Keep the build for inspection
+        uses: actions/upload-artifact@v7
+        with:
+          name: downloads
+          path: build/*.zip
+          retention-days: 7
+      - name: Publish if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(tr -d '[:space:]' < VERSION)
           [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "VERSION is not a version number"; exit 1; }
-          gh release create "v$version" join-minecraft-mac.zip join-minecraft-windows.zip \
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Version $version is already released. Nothing to publish."
+            exit 0
+          fi
+          gh release create "v$version" build/join-minecraft-mac.zip build/join-minecraft-windows.zip \
             --target "$GITHUB_SHA" --title "Version $version" --notes-file RELEASE_NOTES.md --latest
